@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plaud Note Pro 採購評估整理</title>
+
+  <!-- Chart.js（用於圖表＋滑鼠提示註解） -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --ink:#0f172a;
+      --muted:#64748b;
+      --line:#e2e8f0;
+      --card:#ffffff;
+      --soft:#f8fafc;
+      --shadow: 0 18px 50px rgba(2, 6, 23, .08);
+      --shadow2: 0 10px 24px rgba(2, 6, 23, .08);
+      --r:16px;
+
+      --a:#2563eb;   /* blue */
+      --b:#06b6d4;   /* cyan */
+      --c:#7c3aed;   /* violet */
+      --ok:#16a34a;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                   "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 600px at 12% 8%, rgba(37,99,235,.10), transparent 60%),
+        radial-gradient(900px 520px at 82% 18%, rgba(6,182,212,.10), transparent 55%),
+        radial-gradient(1100px 650px at 65% 92%, rgba(124,58,237,.08), transparent 55%),
+        linear-gradient(#fff, #fff);
+    }
+
+    body:before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background-image:
+        linear-gradient(to right, rgba(15,23,42,.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15,23,42,.05) 1px, transparent 1px);
+      background-size: 56px 56px;
+      opacity:.14;
+      mask-image: radial-gradient(600px 360px at 35% 10%, #000 20%, transparent 75%);
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:42px 18px 64px;
+    }
+
+    .topbar{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(37,99,235,.25);
+      background: rgba(37,99,235,.06);
+      color:#1d4ed8;
+      font-weight:700;
+      letter-spacing:.2px;
+      font-size:12px;
+      text-transform:uppercase;
+    }
+
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; }
+
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.85);
+      color:var(--ink);
+      padding:10px 12px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:13px;
+      cursor:pointer;
+      box-shadow: 0 6px 16px rgba(2,6,23,.06);
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); box-shadow: 0 14px 28px rgba(2,6,23,.10); }
+    .btn.primary{
+      border-color: rgba(37,99,235,.25);
+      background: linear-gradient(135deg, rgba(37,99,235,.12), rgba(6,182,212,.10));
+      color:#0b1b42;
+    }
+
+    h1{
+      margin:0;
+      font-size:34px;
+      letter-spacing:-.6px;
+      line-height:1.15;
+    }
+    .lead{
+      margin:10px 0 0;
+      color:var(--muted);
+      max-width:880px;
+      line-height:1.75;
+      font-size:15px;
+    }
+
+    .hero{
+      margin-top:18px;
+      border-radius: calc(var(--r) + 6px);
+      background: rgba(255,255,255,.72);
+      border:1px solid rgba(226,232,240,.9);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .hero-inner{
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap:18px;
+      padding:20px;
+    }
+    @media (max-width: 920px){
+      .hero-inner{ grid-template-columns: 1fr; }
+    }
+
+    .pills{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(226,232,240,.9);
+      background: rgba(255,255,255,.80);
+      color:#0f172a;
+      font-weight:700;
+      font-size:13px;
+      box-shadow: 0 8px 18px rgba(2,6,23,.06);
+      transition: transform .18s ease;
+    }
+    .pill:hover{ transform: translateY(-1px); }
+
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:12px;
+      margin-top:16px;
+    }
+    @media (max-width: 980px){ .kpis{ grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px){ .kpis{ grid-template-columns: 1fr; } }
+
+    .kpi{
+      background: rgba(255,255,255,.82);
+      border:1px solid rgba(226,232,240,.95);
+      border-radius: var(--r);
+      padding:14px 14px 12px;
+      box-shadow: 0 10px 24px rgba(2,6,23,.06);
+      transition: transform .18s ease, box-shadow .18s ease;
+      position:relative;
+      overflow:hidden;
+      min-height:92px;
+    }
+    .kpi:hover{ transform: translateY(-2px); box-shadow: 0 18px 40px rgba(2,6,23,.10); }
+    .kpi:before{
+      content:"";
+      position:absolute;
+      inset:-40px -60px auto auto;
+      width:180px;height:180px;
+      background: radial-gradient(circle at 30% 30%, rgba(6,182,212,.22), transparent 60%);
+      transform: rotate(12deg);
+      opacity:.85;
+    }
+    .kpi .t{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:800;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .kpi .v{
+      font-size:26px;
+      font-weight:900;
+      margin-top:6px;
+      letter-spacing:-.4px;
+    }
+    .kpi .s{
+      margin-top:6px;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.6;
+      position:relative;
+      z-index:1;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px; flex:0 0 auto;
+      background: var(--a);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+    }
+    .dot.c{ background: var(--c); box-shadow: 0 0 0 4px rgba(124,58,237,.12); }
+    .dot.b{ background: var(--b); box-shadow: 0 0 0 4px rgba(6,182,212,.12); }
+    .dot.ok{ background: var(--ok); box-shadow: 0 0 0 4px rgba(22,163,74,.12); }
+
+    .grid{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    @media (max-width: 920px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      background: rgba(255,255,255,.80);
+      border:1px solid rgba(226,232,240,.95);
+      border-radius: var(--r);
+      padding:18px;
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .card.hover:hover{ transform: translateY(-2px); box-shadow: 0 20px 46px rgba(2,6,23,.10); }
+
+    .card h2{
+      margin:0 0 10px;
+      font-size:18px;
+      letter-spacing:-.2px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .ico{
+      width:30px;height:30px;border-radius:10px;
+      display:grid;place-items:center;
+      border:1px solid rgba(226,232,240,.9);
+      background: linear-gradient(135deg, rgba(37,99,235,.10), rgba(6,182,212,.10));
+    }
+    .ico.purple{
+      background: linear-gradient(135deg, rgba(124,58,237,.12), rgba(37,99,235,.10));
+    }
+
+    .muted{ color:var(--muted); }
+    .small{ font-size:13px; }
+    .hr{ height:1px;background: var(--line); margin:14px 0; }
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid rgba(226,232,240,.95);
+      background: rgba(255,255,255,.86);
+    }
+    th, td{
+      text-align:left;
+      padding:12px 12px;
+      font-size:13px;
+      border-bottom:1px solid rgba(226,232,240,.8);
+      vertical-align:top;
+    }
+    th{
+      background: linear-gradient(135deg, rgba(37,99,235,.08), rgba(6,182,212,.06));
+      font-weight:900;
+      color:#0b1b42;
+    }
+    tr:last-child td{ border-bottom:none; }
+    .price{ font-weight:900; }
+
+    .note{
+      padding:12px 12px;
+      background: rgba(37,99,235,.06);
+      border:1px solid rgba(37,99,235,.18);
+      border-radius: 14px;
+      color:#0b1b42;
+      font-size:13px;
+      line-height:1.65;
+    }
+
+    /* ===== Chart area (縮圖關鍵在這裡) ===== */
+    .chart-wrap{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    .chart-box{
+      background: rgba(255,255,255,.86);
+      border:1px solid rgba(226,232,240,.95);
+      border-radius: var(--r);
+      padding:14px;
+      box-shadow: 0 12px 30px rgba(2,6,23,.08);
+    }
+
+    /* 固定圖表高度，避免爆版 */
+    .chart-area{
+      position:relative;
+      width:100%;
+      height:260px; /* 桌機高度 */
+    }
+    @media (max-width: 520px){
+      .chart-area{ height:220px; } /* 手機高度 */
+    }
+
+    /* canvas 要吃滿 chart-area */
+    #donut{
+      width:100% !important;
+      height:100% !important;
+      display:block;
+    }
+
+    .chart-title{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .chart-title strong{ font-size:14px; }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      padding:12px;
+      background: rgba(248,250,252,.78);
+      border:1px solid rgba(226,232,240,.9);
+      border-radius: 14px;
+    }
+    label{
+      font-size:13px;
+      color:var(--muted);
+      font-weight:800;
+    }
+    select{
+      border:1px solid rgba(226,232,240,.95);
+      border-radius:999px;
+      padding:10px 12px;
+      background: rgba(255,255,255,.95);
+      font-weight:800;
+      color:var(--ink);
+      cursor:pointer;
+      outline:none;
+      box-shadow: 0 8px 18px rgba(2,6,23,.06);
+    }
+    .chk{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(226,232,240,.95);
+      background: rgba(255,255,255,.90);
+      font-weight:900;
+      color:#0f172a;
+      box-shadow: 0 8px 18px rgba(2,6,23,.06);
+      cursor:pointer;
+      user-select:none;
+    }
+    .chk input{ accent-color: var(--a); }
+
+    /* Plaud silhouette */
+    .device{
+      height:100%;
+      display:grid;
+      place-items:center;
+      min-height: 170px;
+      background: radial-gradient(420px 220px at 50% 25%, rgba(2,6,23,.10), transparent 70%);
+      border-radius: var(--r);
+      border:1px solid rgba(226,232,240,.85);
+      overflow:hidden;
+      position:relative;
+    }
+    .device:after{
+      content:"";
+      position:absolute;
+      inset:auto -40px -80px auto;
+      width:240px;height:240px;
+      background: radial-gradient(circle at 30% 30%, rgba(124,58,237,.18), transparent 65%);
+      transform: rotate(10deg);
+      opacity:.9;
+    }
+    .device svg{ width:min(360px, 92%); filter: drop-shadow(0 18px 30px rgba(2,6,23,.22)); position:relative; z-index:1; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="badge">PLAUD NOTE PRO • PROCUREMENT BRIEF</div>
+      <div class="actions">
+        <button class="btn primary" onclick="window.print()">列印 / 匯出 PDF</button>
+        <button class="btn" onclick="copyLink()">複製分享連結（GitHub Pages）</button>
+      </div>
+    </div>
+
+    <h1>Plaud Note Pro 採購評估整理</h1>
+    <p class="lead">
+      供內部決策參考：以「高峰月轉錄需求（2,040 分鐘）＋並行/調度彈性＋年度成本控管」為評估主軸，
+      整理硬體價格、方案選擇邏輯與建議配置，便於快速對齊採購決策。
+    </p>
+
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <div class="pills">
+            <div class="pill"><span class="dot ok"></span> 核心目標：覆蓋高峰需求、降低排程衝突風險</div>
+            <div class="pill"><span class="dot b"></span> 高峰月需求：2,040 分鐘</div>
+            <div class="pill"><span class="dot c"></span> 建議配置：3 台（2 台綁 3,300 方案 + 1 台彈性/錄音）</div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi">
+              <div class="t"><span class="dot ok"></span>建議設備數</div>
+              <div class="v" id="kpiDevices">3 台</div>
+              <div class="s">主力 2 台 + 彈性支援/備援 1 台</div>
+            </div>
+            <div class="kpi">
+              <div class="t"><span class="dot b"></span>高峰月轉錄需求</div>
+              <div class="v">2,040 分鐘</div>
+              <div class="s">以既有情境估算（高峰月份）</div>
+            </div>
+            <div class="kpi">
+              <div class="t"><span class="dot"></span>方案月容量（3,300×2）</div>
+              <div class="v">2,400 分鐘</div>
+              <div class="s">緩衝：<strong id="kpiBuffer">360</strong> 分鐘</div>
+            </div>
+            <div class="kpi">
+              <div class="t"><span class="dot c"></span>年度方案費差異</div>
+              <div class="v" id="kpiSavings">NT$1,390</div>
+              <div class="s">方案 B（3,300×2）較無限制年費低</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="device" aria-label="Plaud Note silhouette">
+          <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Device">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0b1220"/>
+                <stop offset="1" stop-color="#111b33"/>
+              </linearGradient>
+              <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#e2e8f0" stop-opacity=".25"/>
+                <stop offset="1" stop-color="#94a3b8" stop-opacity=".10"/>
+              </linearGradient>
+              <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2563eb" stop-opacity=".55"/>
+                <stop offset="1" stop-color="#06b6d4" stop-opacity=".35"/>
+              </linearGradient>
+            </defs>
+
+            <ellipse cx="320" cy="292" rx="250" ry="34" fill="#020617" opacity=".24"/>
+            <rect x="120" y="214" width="400" height="70" rx="22" fill="url(#g1)"/>
+            <rect x="120" y="214" width="400" height="70" rx="22" fill="url(#g2)"/>
+            <rect x="140" y="150" width="360" height="80" rx="22" fill="#0b1220"/>
+            <rect x="140" y="150" width="360" height="80" rx="22" fill="url(#g2)"/>
+
+            <g opacity=".22">
+              <rect x="175" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="195" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="215" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="235" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="255" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="275" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="295" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="315" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="335" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="355" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="375" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="395" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="415" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+              <rect x="435" y="162" width="8" height="56" rx="4" fill="#e2e8f0"/>
+            </g>
+
+            <rect x="148" y="156" width="84" height="68" rx="18" fill="url(#g3)" opacity=".9"/>
+            <text x="174" y="197" fill="#e2e8f0" font-size="22" font-family="ui-sans-serif, Arial" font-weight="700" opacity=".92">PLAUD</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card hover">
+        <h2><span class="ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 1v22M1 12h22" stroke="rgba(37,99,235,.9)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>一、背景與重新評估說明</h2>
+        <p class="muted small">
+          近期 Plaud Note Pro 推出新版並於嘖嘖平台進行募資，新版在效能與穩定度上皆有提升，
+          且價格結構相較舊版更具彈性。為使採購配置更貼近實際會議使用情境，並兼顧高峰需求與成本控管，
+          故重新整理採購評估重點。
+        </p>
+        <div class="hr"></div>
+        <div class="note">
+          <strong>評估重點：</strong>先釐清「硬體單價與採購方式」，再對齊「方案配置」，
+          避免只看方案費用而忽略硬體總成本與調度風險。
+        </div>
+      </article>
+
+      <article class="card hover">
+        <h2><span class="ico purple">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 21s7-4.35 7-10a7 7 0 10-14 0c0 5.65 7 10 7 10z" stroke="rgba(124,58,237,.9)" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="12" cy="11" r="2.5" stroke="rgba(124,58,237,.9)" stroke-width="2"/>
+          </svg>
+        </span>二、核心需求分析</h2>
+        <ul class="small muted">
+          <li><strong>時數需求：</strong>高峰月份轉錄需求約為 <strong>2,040 分鐘</strong>，高於單一「專業版」每月 1,200 分鐘上限。</li>
+          <li><strong>使用情境：</strong>若出現會議重疊、臨時新增或多場並行狀況，單一設備僅能同時記錄一場，存在排程與紀錄風險。</li>
+        </ul>
+        <div class="hr"></div>
+        <p class="small"><strong>結論：</strong>需求關鍵不在「無上限分鐘數」，而在於 <strong>高峰期分鐘數＋並行處理能力</strong>。</p>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card hover" style="grid-column: 1 / -1;">
+        <h2><span class="ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="rgba(37,99,235,.9)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>三、硬體價格概覽（官網 vs 嘖嘖）</h2>
+
+        <table aria-label="Hardware price table">
+          <thead>
+            <tr>
+              <th>來源</th>
+              <th>版本</th>
+              <th>價格</th>
+              <th>備註</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>官網</td>
+              <td>一般/舊版</td>
+              <td class="price">NT$5,490 / 台</td>
+              <td class="muted">作為單機價格基準</td>
+            </tr>
+            <tr>
+              <td>嘖嘖</td>
+              <td>新版 Pro（單入）</td>
+              <td class="price">NT$5,510 / 台</td>
+              <td class="muted">單入價格與官網相近</td>
+            </tr>
+            <tr>
+              <td>嘖嘖</td>
+              <td>新版 Pro（三入均價）</td>
+              <td class="price">NT$5,390 / 台</td>
+              <td class="muted">組合採購可降低平均單價</td>
+            </tr>
+            <tr>
+              <td>嘖嘖</td>
+              <td>新版 Pro（六入均價）</td>
+              <td class="price">NT$5,120 / 台</td>
+              <td class="muted">平均單價最低（適合多台採購時評估）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="hr"></div>
+        <p class="small muted">
+          補充：本頁涉及的 <strong>NT$8,790</strong> 為「硬體 + 方案（例如專業版/年度方案）」的合計呈現，
+          並非單機價格（單機請以上表為主）。
+        </p>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card hover">
+        <h2><span class="ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M3 19h18M6 16V8m6 8V5m6 11v-7" stroke="rgba(37,99,235,.9)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>四、方案對比（納入高峰需求）</h2>
+
+        <table aria-label="Plan compare table">
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>方案 A：單機＋無限制</th>
+              <th>方案 B：雙機＋專業版 ×2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>年費成本（方案）</td>
+              <td class="price">NT$7,990 / 年</td>
+              <td class="price">NT$6,600 / 年（NT$3,300 ×2）</td>
+            </tr>
+            <tr>
+              <td>每月可用轉錄分鐘</td>
+              <td>無限制</td>
+              <td><strong>2,400 分鐘</strong>（可涵蓋高峰 2,040）</td>
+            </tr>
+            <tr>
+              <td>並行處理能力</td>
+              <td>僅能同時記錄 1 場</td>
+              <td><strong>可同時記錄 2 場</strong></td>
+            </tr>
+            <tr>
+              <td>設備備援</td>
+              <td>無</td>
+              <td>具雙機備援</td>
+            </tr>
+            <tr>
+              <td>成本效益（方案費）</td>
+              <td>—</td>
+              <td>每年方案費差異約 <strong>NT$1,390</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="hr"></div>
+        <div class="note">
+          <strong>重點說明：</strong>方案 B 在「分鐘數足以覆蓋高峰需求」前提下，
+          同時解決並行與備援問題，且年度方案費低於單機無限制方案。
+        </div>
+      </article>
+
+      <article class="card hover">
+        <h2><span class="ico purple">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2l9 4.5v11L12 22 3 17.5v-11L12 2z" stroke="rgba(124,58,237,.9)" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 22V12" stroke="rgba(124,58,237,.9)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>五、方案選擇邏輯（為什麼選 3,300＋3,300）</h2>
+
+        <ol class="small muted">
+          <li><strong>使用行為對齊方案設計：</strong>高峰需求集中於特定月份；2,400 分鐘可覆蓋高峰使用量，無需為淡季月份負擔無限制費用。</li>
+          <li><strong>並行與備援是實務關鍵：</strong>兩台設備可同時處理會議，降低排程衝突或臨時新增時的紀錄風險。</li>
+          <li><strong>年度成本具優勢：</strong>年費低於單機無限制方案，成本結構更貼近實際使用情境。</li>
+        </ol>
+
+        <div class="hr"></div>
+        <p class="small"><strong>結論：</strong>選擇 3,300＋3,300 並非單純為節省費用，而是在高峰需求下仍具足夠餘裕的最適配置。</p>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card hover" style="grid-column: 1 / -1;">
+        <h2><span class="ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M7 7h10v10H7z" stroke="rgba(37,99,235,.9)" stroke-width="2"/>
+            <path d="M5 12h2m10 0h2" stroke="rgba(37,99,235,.9)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>六、年度成本：互動試算（圖表可滑鼠看註解）</h2>
+
+        <div class="chart-wrap">
+          <div class="chart-box">
+            <div class="chart-title">
+              <strong>年度成本（試算）</strong>
+              <span class="muted small">提示：移動到圖表區塊可看到數據註解</span>
+            </div>
+
+            <!-- ✅ 這層固定高度，圖表就不會爆 -->
+            <div class="chart-area">
+              <canvas id="donut"></canvas>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label for="priceSource">硬體來源</label>
+              <select id="priceSource">
+                <option value="5490">官網舊版單機（NT$5,490）</option>
+                <option value="5510" selected>嘖嘖 Pro 單入（NT$5,510）</option>
+                <option value="5390">嘖嘖 Pro 三入均價（NT$5,390/台）</option>
+                <option value="5120">嘖嘖 Pro 六入均價（NT$5,120/台）</option>
+              </select>
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label for="viewMode">成本圖表</label>
+              <select id="viewMode">
+                <option value="b">方案B拆解（硬體＋方案）</option>
+                <option value="ab">方案A vs 方案B（年度總成本）</option>
+              </select>
+            </div>
+
+            <label class="chk">
+              <input type="checkbox" id="addRecorder" checked />
+              加購 1 台「彈性/錄音」設備（不綁方案）
+            </label>
+          </div>
+
+          <p class="muted small">
+            試算預設：主力 2 台綁「專業版 3,300」×2（年費 NT$6,600）；第三台為彈性/錄音用途（不綁方案）。
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card hover">
+        <h2><span class="ico purple">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M4 20h16M6 20V8l6-4 6 4v12" stroke="rgba(124,58,237,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>七、設備數量與角色配置建議</h2>
+
+        <table aria-label="Device role table">
+          <thead>
+            <tr>
+              <th>類型</th>
+              <th>數量</th>
+              <th>方案</th>
+              <th>用途定位</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Plaud Note Pro（主力）</td>
+              <td>2 台</td>
+              <td class="price">專業版 NT$3,300 ×2</td>
+              <td class="muted">會議逐字、課程正式轉錄（高使用率設備集中綁方案）</td>
+            </tr>
+            <tr>
+              <td>彈性/錄音支援設備</td>
+              <td>1 台</td>
+              <td>不綁方案</td>
+              <td class="muted">活動/臨時支援、備援用途，降低設備故障或排程衝突影響</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="hr"></div>
+        <p class="small">
+          因應可能出現的會議重疊、臨時新增或設備調度需求，
+          配置第二台設備可作為彈性支援與備援用途，以降低單一設備故障或排程衝突的影響。
+        </p>
+      </article>
+
+      <article class="card hover">
+        <h2><span class="ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M9 12l2 2 4-4" stroke="rgba(37,99,235,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" stroke="rgba(37,99,235,.9)" stroke-width="2"/>
+          </svg>
+        </span>八、執行層面建議</h2>
+
+        <ul class="small muted">
+          <li><strong>帳號配置：</strong>兩台主力設備可分別綁定不同工作信箱，以利區分例行會議與專案／高峰期會議之管理。</li>
+          <li><strong>設備調度：</strong>平時集中管理，高峰月份視需求安排第二台設備支援相關會議。</li>
+        </ul>
+
+        <div class="hr"></div>
+        <div class="note">
+          <strong>採購面補充：</strong>若確認採購 2–3 台以上，可同步評估嘖嘖「三入/六入」組合均價，以降低平均單價。
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card hover" style="grid-column: 1 / -1;">
+        <h2><span class="ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M20 7 10 17l-4-4" stroke="rgba(22,163,74,.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>九、整體結論</h2>
+
+        <p class="small">
+          綜合實際使用時數、高峰需求與並行情境評估，
+          建議採用「雙設備＋專業版方案 ×2」作為主要轉錄配置，
+          並視實務需求搭配第三台具彈性之錄音／備援設備，
+          以提升高峰期間之調度能力與會議紀錄完整性。
+        </p>
+        <p class="small muted">
+          此配置在可涵蓋高峰轉錄需求的前提下，同時兼顧並行處理、設備備援與年度成本控管，
+          為目前使用情境下兼具效益與穩定性的建議方案。
+        </p>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    const fmt = (n) => "NT$" + n.toLocaleString("zh-Hant-TW");
+    const $ = (id) => document.getElementById(id);
+
+    function copyLink(){
+      navigator.clipboard?.writeText(location.href).then(()=>{
+        alert("已複製連結：" + location.href);
+      }).catch(()=>{
+        prompt("請手動複製此連結：", location.href);
+      });
+    }
+
+    const peakMinutes = 2040;
+    const monthlyMinutesB = 2400;
+    const planAAnnual = 7990;
+    const proPlanAnnualEach = 3300;
+    const planBAnnual = proPlanAnnualEach * 2;
+    const devicesMain = 2;
+    const devicesRecorder = 1;
+
+    const priceSource = $("priceSource");
+    const viewMode = $("viewMode");
+    const addRecorder = $("addRecorder");
+
+    $("kpiBuffer").textContent = String(monthlyMinutesB - peakMinutes);
+    $("kpiSavings").textContent = fmt(planAAnnual - planBAnnual);
+
+    let donut;
+
+    function computeCosts(){
+      const unit = Number(priceSource.value);
+      const rec = addRecorder.checked ? devicesRecorder : 0;
+      const hardwareCount = devicesMain + rec;
+
+      const costB_hardware = unit * hardwareCount;
+      const costB_plan = planBAnnual;
+      const costB_total = costB_hardware + costB_plan;
+
+      const costA_hardware = unit * 1;
+      const costA_plan = planAAnnual;
+      const costA_total = costA_hardware + costA_plan;
+
+      return { unit, hardwareCount, costB_hardware, costB_plan, costB_total, costA_total };
+    }
+
+    function updateKPIs(){
+      const c = computeCosts();
+      $("kpiDevices").textContent = `${c.hardwareCount} 台`;
+    }
+
+    function priceLabel(){
+      const v = Number(priceSource.value);
+      if(v === 5490) return "官網舊版單機";
+      if(v === 5510) return "嘖嘖 Pro 單入";
+      if(v === 5390) return "嘖嘖 Pro 三入均價";
+      if(v === 5120) return "嘖嘖 Pro 六入均價";
+      return "單機";
+    }
+
+    function buildDonut(){
+      const c = computeCosts();
+      const mode = viewMode.value;
+
+      const config = (mode === "b")
+        ? {
+            labels: [
+              `硬體（${c.hardwareCount} 台｜${priceLabel()}）`,
+              `方案 B：3,300×2（年費）`
+            ],
+            data: [c.costB_hardware, c.costB_plan],
+            centerText: `${fmt(c.costB_total)}\n方案 B 年度總成本（試算）`,
+            tooltip: (items) => {
+              const v = items.raw;
+              const pct = (v / c.costB_total) * 100;
+              return `${items.label}\n${fmt(v)}（約 ${pct.toFixed(1)}%）`;
+            }
+          }
+        : {
+            labels: [
+              `方案 A（單機＋無限制｜年度）`,
+              `方案 B（雙機＋3,300×2｜年度）`
+            ],
+            data: [c.costA_total, c.costB_total],
+            centerText: `${fmt(Math.min(c.costA_total, c.costB_total))}\n較低者（試算）`,
+            tooltip: (items) => `${items.label}\n${fmt(items.raw)}（含硬體＋方案）`
+          };
+
+      const centerTextPlugin = {
+        id: 'centerText',
+        afterDraw(chart){
+          const {ctx, chartArea:{left,right,top,bottom}} = chart;
+          const x = (left + right) / 2;
+          const y = (top + bottom) / 2;
+          ctx.save();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const [l1,l2] = config.centerText.split("\n");
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "900 18px ui-sans-serif, -apple-system, Segoe UI, Arial";
+          ctx.fillText(l1, x, y - 8);
+
+          ctx.fillStyle = "rgba(100,116,139,.95)";
+          ctx.font = "800 12px ui-sans-serif, -apple-system, Segoe UI, Arial";
+          ctx.fillText(l2, x, y + 14);
+          ctx.restore();
+        }
+      };
+
+      if(donut) donut.destroy();
+
+      donut = new Chart($("donut"), {
+        type: "doughnut",
+        data: {
+          labels: config.labels,
+          datasets: [{
+            data: config.data,
+            borderWidth: 0,
+            hoverOffset: 10,
+            spacing: 2,
+            radius: "88%"   // ✅ 控制甜甜圈大小（再小就改 82% / 78%）
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false, // ✅ 讓它乖乖吃 chart-area 的高度
+          cutout: "74%",
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: {
+                boxWidth: 10,
+                boxHeight: 10,
+                usePointStyle: true,
+                pointStyle: "circle",
+                padding: 14
+              }
+            },
+            tooltip: {
+              callbacks: { label: (ctx) => config.tooltip(ctx) }
+            }
+          },
+          animation: { duration: 520 }
+        },
+        plugins: [centerTextPlugin]
+      });
+    }
+
+    function wire(){
+      [priceSource, viewMode, addRecorder].forEach(el=>{
+        el.addEventListener("change", ()=>{
+          updateKPIs();
+          buildDonut();
+        });
+      });
+    }
+
+    wire();
+    updateKPIs();
+    buildDonut();
+  </script>
+</body>
+</html>
